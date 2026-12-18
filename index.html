@@ -14,7 +14,38 @@
 .week-steps{display:flex;justify-content:center;gap:8px;margin:12px 0}.week-steps span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e2eceb;color:#536d78;font-size:15px;font-weight:800}.week-steps .current{outline:2px solid #087b70;outline-offset:2px}.week-steps .yes{background:#d6f4df;color:#176237}.week-steps .no{background:#ffdfd5;color:#8a412b}
 .week-results{display:grid;gap:8px;margin:16px 0}.week-result{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px;border-radius:12px;background:#edf6f5}.week-result.bad{background:#fff0eb!important}.week-result strong{font-size:20px}
 @media(max-width:500px){.week-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.week-round{padding:16px}.week-round .keys button{min-height:47px}.week-round .question{font-size:42px}.week-round .keys{gap:6px}}
-</style></head><body><header><div><h1>🚀 Mal-Mission</h1><strong id="stars">⭐ 0</strong></div></header><main><nav aria-label="Navigation"><button onclick="home()">🏠 Start</button><button onclick="start('train')">🎮 Training</button><button onclick="map()">🗺 Lernstand</button><button onclick="weekHome()">⚡ Intensiv</button></nav><section id="view"></section></main><footer>Keine Anmeldung · Lernstand nur in diesem Browser · Version 1.1</footer><script>
+.course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.course{display:grid;text-align:left;background:#fff;border-radius:18px;padding:17px;gap:12px;align-items:center;transition:transform .15s}
+.course:hover{transform:translateY(-2px)}.course:active{transform:translateY(1px)}
+.math-icon{display:grid;place-items:center;width:50px;height:50px;font-size:30px;background:#ffe5a8;color:#824a00;border-radius:16px}
+.pick1 .math-icon{background:#d3f4ea;color:#086554}.pick2 .math-icon{background:#e8e2ff;color:#583997;font-size:20px}
+.course-info strong,.sample{display:block}.course-info strong{font-size:clamp(17px,2.5vw,21px)}
+.sample{color:#536d78;font-weight:500;font-size:17px;margin-top:3px}
+.course-status{font-size:14px}.course-status .bar{margin:0 0 6px;height:7px}.course-status .bar i{background:#19845c}
+.go{color:#08665d;font-size:16px}.training-title,.level-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.training-title{justify-content:space-between}.training-title h2{margin:0}
+.minor,.level-select button{font-size:15px;min-height:44px;padding:9px 13px}
+.level-select button{background:#10394988;color:white}.level-select [aria-pressed=true]{background:white;color:#163b51}
+.long-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr))}
+.long-grid .week-tile strong{font-size:17px;white-space:normal;text-wrap:balance}
+.week-round .question.mixed{font-size:clamp(23px,5vw,34px);line-height:1.35;text-wrap:balance}
+.week-result span{white-space:nowrap}.week-result strong{text-wrap:balance}
+.week-round .keys button.primary{background:#087b70}
+.solution{background:#edf6f5;padding:12px;border-radius:15px;margin:12px auto 18px;font-size:19px;line-height:1.6;font-variant-numeric:tabular-nums}
+.solution div:first-child{font-size:15px;font-weight:bold;color:#356271}.solution b{background:#ffe5a8;border-radius:5px;padding:0 3px;white-space:nowrap}
+.complete{margin-top:16px;font-weight:bold}
+@media(max-width:680px){
+.course-grid{grid-template-columns:1fr;gap:10px}
+.course{grid-template-columns:auto 1fr auto;gap:6px 12px;padding:13px}
+.math-icon{width:42px;height:42px;border-radius:13px}.course-info strong{font-size:18px}
+.course-status{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:13px}
+.course-status .bar{flex:1;margin:0}.go{grid-column:3;grid-row:1;font-size:14px}.sample{font-size:15px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}nav button{padding:7px;font-size:15px;min-height:42px}
+.level-select{display:grid;grid-template-columns:1fr 1fr}.level-select button{padding:6px;font-size:14px}
+.week-result strong{font-size:17px}.week-tile strong{font-size:18px}.week-round .keys button{padding:7px}
+}
+@media(max-width:390px){.course{gap:7px}.go{font-size:0}.go:after{content:'→';font-size:22px}header h1{font-size:21px}}
+</style></head><body><header><div><h1>🚀 Mal-Mission</h1><strong id="stars">⭐ 0</strong></div></header><main><nav aria-label="Navigation"><button onclick="home()">🏠 Start</button><button onclick="start('train')">🎮 Training</button><button onclick="map()">🗺 Lernstand</button><button onclick="courseMenu()">⚡ Intensiv</button></nav><section id="view"></section></main><footer>Keine Anmeldung · Lernstand nur in diesem Browser · Version 1.2</footer><script>
 'use strict';
 const $=id=>document.getElementById(id), DAY=86400000, key='mal-mission-v1', all=Array.from({length:100},(_,i)=>({a:Math.floor(i/10)+1,b:i%10+1,id:i}));
 let data={facts:{},stars:0,passed:0}, storageOK=true;
@@ -28,7 +59,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(M
 function tier(f){const a=f.a,b=f.b;if([1,2,5,10].includes(a)||[1,2,5,10].includes(b))return 0;if(a===b)return 1;if([4,8].includes(a)||[4,8].includes(b))return 2;if(a===9||b===9)return 3;return 4}
 function rank(f){let s=stat(f);return s.level>0&&s.due<=Date.now()? -10+s.level : s.level===0? tier(f)+Math.min(3,s.errors)*-1: 15+s.level}
 let session=null,q=null,locked=false,hinted=false,started=0,serial=0;
-function home(){session=null;$('view').innerHTML='<div class="panel hero"><span class="tag">Dein Abenteuer</span><h2 style="margin-top:15px">Erobere alle 100 Mal-Aufgaben!</h2><p>Jede Mission macht dich sicherer. Schwierige Aufgaben kommen öfter zurück.</p><div class="bar"><i style="width:'+count()+'%"></i></div><strong>'+count()+' von 100 sicher</strong><p class="muted" style="margin:10px 0 0">'+all.filter(f=>stat(f).level>0&&stat(f).due<=Date.now()).length+' Aufgaben zur Wiederholung bereit</p></div>'+weekLauncher()+'<div class="panel"><h2>Bereit für deine Mission?</h2><button class="primary" style="width:100%" onclick="start(\'train\')">▶ Tagesmission · 20 Aufgaben</button><div class="split"><div><button onclick="start(\'weak\')">💪 Knifflige Aufgaben</button></div><div><button onclick="start(\'diagnose\')">🔎 Standortcheck · 100</button></div><div><button onclick="start(\'test\')">🏆 Meisterprüfung · 100</button></div><div><button onclick="map()">📊 Eltern / Lernstand</button></div></div></div><div class="panel"><h2>Reihen trainieren</h2><select id="series" aria-label="Einmaleins-Reihe">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'er-Reihe</option>').join('')+'</select> <button onclick="start(\'row\',Number($(\'series\').value))">Los!</button><p class="muted" style="margin-top:14px">Für den Meistertitel brauchst du sichere Antworten an drei verschiedenen Tagen und eine fehlerfreie Prüfung. Kein Zeitdruck beim Lernen.</p>'+(storageOK?'':'<p>Speichern ist in diesem Browser nicht verfügbar.</p>')+'</div>';save()}
+function home(){session=null;window.scrollTo(0,0);$('view').innerHTML=weekLauncher()+'<div class="panel hero"><span class="tag">Das ganze Einmaleins</span><h2 style="margin-top:15px">Deine 100 Malaufgaben</h2><p>Schwierige Aufgaben kommen öfter zurück.</p><div class="bar"><i style="width:'+count()+'%"></i></div><strong>'+count()+' von 100 sicher</strong><p class="muted" style="margin:10px 0 0">'+all.filter(f=>stat(f).level>0&&stat(f).due<=Date.now()).length+' Aufgaben zur Wiederholung bereit</p></div><div class="panel"><h2>Bereit für deine Mission?</h2><button class="primary" style="width:100%" onclick="start(\'train\')">▶ Tagesmission · 20 Aufgaben</button><div class="split"><div><button onclick="start(\'weak\')">💪 Knifflige Aufgaben</button></div><div><button onclick="start(\'diagnose\')">🔎 Standortcheck · 100</button></div><div><button onclick="start(\'test\')">🏆 Meisterprüfung · 100</button></div><div><button onclick="map()">📊 Eltern / Lernstand</button></div></div></div><div class="panel"><h2>Reihen trainieren</h2><select id="series" aria-label="Einmaleins-Reihe">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'er-Reihe</option>').join('')+'</select> <button onclick="start(\'row\',Number($(\'series\').value))">Los!</button><p class="muted" style="margin-top:14px">Für den Meistertitel brauchst du sichere Antworten an drei verschiedenen Tagen und eine fehlerfreie Prüfung. Kein Zeitdruck beim Lernen.</p>'+(storageOK?'':'<p>Speichern ist in diesem Browser nicht verfügbar.</p>')+'</div>';save()}
 function start(mode,row){let pool=mode==='row'?all.filter(f=>f.a===row):all.slice();if(mode==='test'&&count()<100){alert('Trainiere zuerst alle 100 Aufgaben bis Stufe 3.');return}let fixed=mode==='test'||mode==='diagnose';session={mode,row,pool,queue:fixed?shuffle(pool):[],total:fixed?100:mode==='row'?15:20,n:0,correct:0,wrong:[],recent:[],repeat:[],fast:0};next()}
 function pick(){let s=session;if(s.queue.length)return s.queue.shift();let ready=s.repeat.findIndex(x=>x.at<=s.n);if(ready>=0)return s.repeat.splice(ready,1)[0].f;let pool=s.pool.filter(f=>!s.recent.includes(f.id));if(!pool.length)pool=s.pool;pool=shuffle(pool).sort((a,b)=>session.mode==='weak'?(stat(b).errors-stat(a).errors||rank(a)-rank(b)):rank(a)-rank(b));return pool[0]}
 function next(){if(!session)return;if(session.n>=session.total){finish();return}let f=pick(),fixed=['test','diagnose'].includes(session.mode),level=stat(f).level;let type=fixed?'direct':level===0?['direct','choice','dots'][serial++%3]:['direct','missing','direct','division','choice'][serial++%5];let a=f.a,b=f.b,p=a*b,expected=p,label=a+' × '+b+' = ?';if(type==='missing'){label='? × '+b+' = '+p;expected=a}if(type==='division'){label=p+' ÷ '+b+' = ?';expected=a}q={f,type,expected,label};locked=false;hinted=false;started=Date.now();session.recent.push(f.id);if(session.recent.length>4)session.recent.shift();let dots=type==='dots'?'<div class="dots" style="grid-template-columns:repeat('+b+',1fr)">'+ '<i></i>'.repeat(p)+'</div>':'';let controls;if(type==='choice'){let opts=new Set([p]);for(let v of [p+a,p-b,p+b,p-a,p+1,p-1])if(v>0&&v<=100&&opts.size<4)opts.add(v);for(let v=1;opts.size<4;v++)opts.add(v);controls='<div class="choices">'+shuffle([...opts]).map(v=>'<button onclick="submit('+v+')">'+v+'</button>').join('')+'</div>'}else{controls='<input class="answer" id="answer" aria-label="Deine Antwort" inputmode="none" autocomplete="off" maxlength="3"><div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(v=>'<button onclick="digit(\''+v+'\')">'+v+'</button>').join('')+'</div><div class="actions"><button class="primary" onclick="submitInput()">Prüfen</button></div>'} $('view').innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between"><span class="tag">'+({train:'Tagesmission',weak:'Knifflige Aufgaben',row:'Reihentraining',test:'Meisterprüfung',diagnose:'Standortcheck'}[session.mode])+'</span><strong>'+(session.n+1)+' / '+session.total+'</strong></div><div class="bar"><i style="width:'+session.n/session.total*100+'%"></i></div><div class="question">'+label+'</div>'+dots+controls+'<div class="feedback" id="feedback" role="status" aria-live="polite"></div><div class="actions">'+(fixed?'':'<button id="hint" onclick="hint()">💡 Tipp</button>')+'<button id="continue" class="primary" hidden onclick="next()">Weiter →</button><button id="skip" onclick="submit(null)">Weiß ich noch nicht</button></div></div>';let input=$('answer');if(input){input.addEventListener('input',()=>input.value=input.value.replace(/[^0-9]/g,''));input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();locked?next():submitInput()}})}}
@@ -38,39 +69,116 @@ function explanation(f){let a=f.a,b=f.b;if(a===9)return '10 × '+b+' − '+b+' =
 function hint(){if(locked)return;hinted=true;$('feedback').textContent=explanation(q.f)}
 function submit(v){if(locked||!session||!q)return;locked=true;let f=q.f,s={...stat(f)},ok=v===q.expected,independent=ok&&!hinted&&q.type==='direct',fixed=session.mode==='test'||session.mode==='diagnose';session.n++;s.tries++;if(ok&&!hinted){session.correct++;data.stars++;if(Date.now()-started<=6000&&q.type==='direct')session.fast++}else{session.wrong.push(f.id);s.errors++;s.level=0;s.day=-1;s.due=Date.now();if(!fixed)session.repeat.push({f,at:session.n+2})}if(independent){if(s.day!==day()&&Date.now()>=s.due){s.level=Math.min(3,s.level+1);s.day=day();s.due=Date.now()+([0,1,2,7][s.level])*DAY}}else if(ok&&!hinted&&s.level===0){s.due=0}data.facts[f.id]=s;save();$('feedback').textContent=ok&&!hinted?'⭐ Richtig!':(ok?'Gut mit Hilfe! ':'Noch nicht ganz. ')+'Antwort: '+q.expected+'. '+explanation(f);$('feedback').style.color=ok&&!hinted?'#087b70':'#8a5310';$('view').querySelectorAll('.keys button,.choices button,.actions button').forEach(b=>b.disabled=true);if($('answer'))$('answer').readOnly=true;$('continue').hidden=false;$('continue').disabled=false;$('continue').focus()}
 function finish(){let s=session;let passed=s.mode==='test'&&s.correct===100&&count()===100;if(passed){data.passed=Date.now();save()}$('view').innerHTML='<div class="panel hero"><h2>'+(passed?'🏆 Einmaleins-Meister!':'🌟 Mission geschafft!')+'</h2><div class="question">'+s.correct+' / '+s.total+'</div><p>Ohne Hilfe richtig beantwortet. '+(s.total-s.correct)+' Aufgaben brauchen noch Übung.</p><p>'+s.fast+' direkte Antworten innerhalb von 6 Sekunden (nur Orientierung).</p></div><div class="panel"><p>'+count()+' von 100 Aufgaben langfristig gesichert.</p><div class="actions"><button class="primary" onclick="home()">Zur Startseite</button><button onclick="start(\'weak\')">Weiter üben</button></div></div>';session=null}
-function map(){session=null;let cells='<div class="cell head">×</div>'+Array.from({length:10},(_,i)=>'<div class="cell head">'+(i+1)+'</div>').join('');for(let a=1;a<=10;a++){cells+='<div class="cell head">'+a+'</div>';for(let b=1;b<=10;b++){let f=all[(a-1)*10+b-1],s=stat(f);cells+='<div class="cell s'+s.level+(s.level&&s.due<=Date.now()?' due':'')+'" title="'+a+' × '+b+' · Stufe '+s.level+'">'+a*b+'</div>'}}$('view').innerHTML='<div class="panel"><h2>🗺 Dein Lernstand</h2><p><strong>'+count()+' / 100</strong> sicher · '+data.stars+' Sterne</p><div class="map">'+cells+'</div><p class="muted" style="margin-top:16px">Grau = neu / unsicher · Gelb = Stufe 1 · Mint = Stufe 2 · Grün = Stufe 3 · Oranger Rand = Wiederholung fällig.</p><p>Eine Stufe steigt nur durch eine selbstständig gelöste direkte Malaufgabe an einem neuen, fälligen Lerntag. Fehler setzen die Aufgabe zurück.</p><p>'+ (data.passed?'🏆 Letzte bestandene Meisterprüfung: '+new Date(data.passed).toLocaleDateString('de-DE'):'Meisterprüfung noch nicht bestanden.')+'</p><button onclick="start(\'weak\')">Schwächen trainieren</button></div><div class="panel"><h2>Für Eltern</h2><p>Antwortversuche: '+all.reduce((n,f)=>n+stat(f).tries,0)+'</p><p>Häufige Fehler: '+all.filter(f=>stat(f).errors).sort((a,b)=>stat(b).errors-stat(a).errors).slice(0,8).map(f=>f.a+' × '+f.b+' ('+stat(f).errors+')').join(', ')+'</p><button onclick="backup()">Lernstand exportieren</button> <button onclick="reset()">Lernstand zurücksetzen</button></div>'}
+function map(){session=null;window.scrollTo(0,0);let cells='<div class="cell head">×</div>'+Array.from({length:10},(_,i)=>'<div class="cell head">'+(i+1)+'</div>').join('');for(let a=1;a<=10;a++){cells+='<div class="cell head">'+a+'</div>';for(let b=1;b<=10;b++){let f=all[(a-1)*10+b-1],s=stat(f);cells+='<div class="cell s'+s.level+(s.level&&s.due<=Date.now()?' due':'')+'" title="'+a+' × '+b+' · Stufe '+s.level+'">'+a*b+'</div>'}}$('view').innerHTML=weekLauncher()+'<div class="panel"><h2>🗺 Einmaleins · Lernstand</h2><p><strong>'+count()+' / 100</strong> sicher · '+data.stars+' Sterne</p><div class="map">'+cells+'</div><p class="muted" style="margin-top:16px">Grau = neu / unsicher · Gelb = Stufe 1 · Mint = Stufe 2 · Grün = Stufe 3 · Oranger Rand = Wiederholung fällig.</p><p>Eine Stufe steigt nur durch eine selbstständig gelöste direkte Malaufgabe an einem neuen, fälligen Lerntag. Fehler setzen die Aufgabe zurück.</p><p>'+ (data.passed?'🏆 Letzte bestandene Meisterprüfung: '+new Date(data.passed).toLocaleDateString('de-DE'):'Meisterprüfung noch nicht bestanden.')+'</p><button onclick="start(\'weak\')">Schwächen trainieren</button></div><div class="panel"><h2>Für Eltern</h2><p>Antwortversuche: '+all.reduce((n,f)=>n+stat(f).tries,0)+'</p><p>Häufige Fehler: '+all.filter(f=>stat(f).errors).sort((a,b)=>stat(b).errors-stat(a).errors).slice(0,8).map(f=>f.a+' × '+f.b+' ('+stat(f).errors+')').join(', ')+'</p><button onclick="backup()">Lernstand exportieren</button> <button onclick="reset()">Lernstand zurücksetzen</button></div>'}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='mal-mission-lernstand.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function reset(){if(confirm('Wirklich alle Sterne und den Lernstand löschen?')){data={facts:{},stars:0,passed:0};save();home()}}
 
-/* Wochenende: 30 Aufgaben in beiden Tauschrichtungen; unabhängig vom Langzeittraining. */
+// Stable keys keep existing streaks and unfinished five-question rounds intact.
 const weekPairs=[[3,8],[3,9],[4,6],[4,7],[4,8],[4,9],[5,7],[5,8],[5,9],[6,7],[6,8],[6,9],[7,8],[7,9],[8,9]];
 const weekFacts=weekPairs.flatMap(([a,b])=>[all[(a-1)*10+b-1],all[(b-1)*10+a-1]]).sort((a,b)=>a.id-b.id);
-let weekFeedback=false;
-function weekData(){
-  if(!data.weekend)data.weekend={facts:{},turn:0,round:0,pack:null};
-  return data.weekend;
+const times=weekFacts.map(({a,b,id})=>({id,label:a+' × '+b,answer:a*b}));
+const division=weekFacts.map(({a,b,id})=>({
+  id,label:a*b+' : '+b,answer:a,steps:['Probe mit der Malaufgabe',a+' × '+b+' = '+a*b]
+}));
+
+// Each expression keeps its own id. The displayed calculation and the worked
+// solution are generated together so all intermediate results can be checked.
+const expressions=[
+  '8 + 3 × 8', '36 − 4 × 7', '15 + 45 : 9', '30 − 24 : 6', '5 × 7 + 16',
+  '48 : 8 + 9', '47 − 5 × 8', '12 + 6 × 9', '29 − 63 : 7', '9 × 4 − 17',
+  '7 × 8 − 36 : 4', '24 : 3 + 5 × 9', '9 × 8 − 4 × 6', '54 : 9 + 35 : 5',
+  '6 × 7 + 40 : 8', '8 × 5 − 3 × 9', '63 : 9 + 8 × 4', '8 × 9 − 56 : 7',
+  '32 : 4 + 27 : 3', '9 × 7 − 6 × 8',
+  '80 − 7 × 9 + 48 : 6', '13 + 8 × 7 − 45 : 5', '95 − 6 × 8 − 4 × 9',
+  '72 : 8 + 7 × 6 − 19', '64 − 56 : 8 × 4', '9 + 6 × 4 : 8',
+  '90 − 8 × 9 + 7 × 5', '20 + 42 : 7 × 8 − 9', '85 − 9 × 5 + 32 : 4 − 7',
+  '100 − 8 × 7 − 36 : 9 × 6'
+];
+function makeExpression(label,id){
+  const parts=label.split(' '),steps=[];
+  while(parts.length>1){
+    const point=parts.findIndex(t=>t==='×'||t===':');
+    const i=point<0?1:point, a=Number(parts[i-1]),b=Number(parts[i+1]),op=parts[i];
+    const value=op==='×'?a*b:op===':'?a/b:op==='+'?a+b:a-b;
+    if(!Number.isInteger(value)||value<0||value>100)throw Error('Aufgabe prüfen: '+label);
+    const step=parts.map((t,j)=>j===i-1?'<b>'+t:j===i+1?t+'</b>':t).join(' ');
+    parts.splice(i-1,3,String(value));
+    steps.push((steps.length?'= ':'')+step);
+    if(parts.length===1)steps.push('= '+value);
+  }
+  return {id,label,answer:Number(parts[0]),steps,level:Math.floor(id/10)+1};
 }
-function weekStat(id){return weekData().facts[id]||{streak:0,last:0}}
-function weekCount(){return weekFacts.filter(f=>weekStat(f.id).streak===3).length}
-function weekPips(n){return '<span class="week-pips" aria-label="'+n+' von 3 richtig">'+[1,2,3].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</span>'}
+const levels=['Alle gemischt','Leicht','Mittel','Knifflig'];
+const courses=[
+  {key:'weekend',name:'Malnehmen',sign:'×',example:'7 × 8',facts:times,
+   rule:'Denk an die Tauschaufgabe. 7 × 8 ergibt genauso viel wie 8 × 7.'},
+  {key:'division',name:'Division',sign:':',example:'56 : 8',facts:division,
+   rule:'Das Zeichen „:“ heißt geteilt durch. Bei 56 : 8 fragst du dich, welche Zahl mal 8 genau 56 ergibt.'},
+  {key:'precedence',name:'Punkt vor Strich',sign:'× +',example:'12 + 6 × 9',facts:expressions.map(makeExpression),
+   rule:'Rechne zuerst mal und geteilt, dann plus und minus. Bei mal und geteilt rechnest du von links nach rechts. Das gilt auch für plus und minus.'}
+];
+let activeCourse=0,weekFeedback=false;
+function course(){return courses[activeCourse]}
+function weekData(c=course()){
+  if(!data[c.key])data[c.key]={facts:{},turn:0,round:0,pack:null};
+  return data[c.key];
+}
+function weekStat(id,c=course()){return weekData(c).facts[id]||{streak:0,last:0}}
+function weekCount(c=course(),pool=c.facts){return pool.filter(f=>weekStat(f.id,c).streak===3).length}
+function currentPool(){
+  const level=weekData().level||0;
+  return course().facts.filter(f=>!level||f.level===level);
+}
+function factFor(id){return course().facts.find(f=>f.id===id)}
+function pending(w){return !!w.pack&&w.pack.answers.length<5}
+function weekPips(n){return '<span class="week-pips" aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</span>'}
+function meter(n,total){return '<div class="bar"><i style="width:'+n/total*100+'%"></i></div>'}
+function showCourse(html){
+  session=null;
+  $('view').innerHTML=html;
+  window.scrollTo(0,0);
+}
 function weekLauncher(){
-  let count=weekCount();
-  return '<section class="panel week-hero"><h2>⚡ Wochenende-Intensivtraining</h2><p>Deine 30 kniffligen Aufgaben. Immer 5 auf einmal.</p><div class="bar"><i style="width:'+count/30*100+'%"></i></div><strong>'+count+' von 30 grün</strong><button class="week-launch" onclick="weekHome()">Intensivtraining öffnen →</button></section>';
+  const tiles=courses.map((c,i)=>{
+    const n=weekCount(c),resume=pending(weekData(c));
+    return '<button class="course pick'+i+'" onclick="weekHome('+i+')"><span class="math-icon" aria-hidden="true">'+c.sign+'</span><span class="course-info"><strong>'+c.name+'</strong><span class="sample">'+c.example+' = ?</span></span><span class="course-status">'+meter(n,30)+'<span>'+n+' / 30 grün</span></span><span class="go">'+(resume?'Fortsetzen':n===30?'Ansehen':'Üben')+' →</span></button>';
+  }).join('');
+  return '<section class="panel week-hero"><h2>Intensivtraining</h2><p>5 Aufgaben pro Runde. Dreimal in Folge richtig macht eine Aufgabe grün.</p><div class="course-grid">'+tiles+'</div></section>';
 }
-function weekHome(){
-  session=null;weekFeedback=false;let w=weekData(),n=weekCount(),unfinished=w.pack&&w.pack.answers.length<5;
-  $('view').innerHTML='<section class="panel week-hero"><h2>⚡ Intensivtraining</h2><p>Jede Aufgabe muss 3-mal hintereinander richtig sein. Ein Fehler setzt sie auf 0 zurück.</p><div class="bar"><i style="width:'+n/30*100+'%"></i></div><strong>'+n+' / 30 geschafft</strong>'+(n===30&&!unfinished?'<p style="margin-top:14px">🏆 Alle 30 Aufgaben sind grün!</p>':'<button class="week-launch" onclick="weekStart()">'+(unfinished?'▶ Runde fortsetzen':'▶ 5 Aufgaben starten')+'</button>')+'</section><section class="panel"><h2>Deine 30 Aufgaben</h2><p class="muted">Rot = 0 · Gelb = 1 oder 2 · Grün = 3 richtige Antworten in Folge</p><div class="week-grid">'+weekFacts.map(f=>{let k=weekStat(f.id).streak;return '<div class="week-tile w'+k+'"><strong>'+f.a+' × '+f.b+'</strong>'+weekPips(k)+'<small>'+k+' / 3</small></div>'}).join('')+'</div><div class="actions"><button class="soft" onclick="home()">Zur Startseite</button><button onclick="weekReset()">Intensivtraining zurücksetzen</button></div></section>';
+function courseMenu(){showCourse(weekLauncher())}
+function levelButtons(){
+  if(activeCourse!==2)return '';
+  const current=weekData().level||0;
+  return '<div class="level-select" role="group" aria-label="Schwierigkeit">'+levels.map((name,i)=>'<button aria-pressed="'+(current===i)+'" onclick="selectLevel('+i+')">'+name+'</button>').join('')+'</div>';
+}
+function selectLevel(i){
+  const w=weekData();
+  if(pending(w)||activeCourse!==2)return;
+  w.level=i;save();weekHome();
+}
+function weekHome(i=activeCourse){
+  activeCourse=i;weekFeedback=false;
+  const c=course(),w=weekData(),pool=currentPool(),n=weekCount(c,pool),total=pool.length;
+  const unfinished=pending(w),done=n===total&&!unfinished;
+  const intro='<div class="training-title"><h2>'+c.name+'</h2><button class="minor" onclick="courseMenu()">Übung wechseln</button></div>';
+  const grid=pool.map(f=>{
+    const k=weekStat(f.id).streak;
+    return '<div class="week-tile w'+k+'"><strong>'+f.label+'</strong>'+weekPips(k)+'<small>'+(k===3?'✓ ':'')+k+' / 3</small></div>';
+  }).join('');
+  const button=done?'<p class="complete">🏆 Alle '+total+' Aufgaben grün!</p>':'<button class="week-launch" onclick="weekStart()">'+(unfinished?'Runde fortsetzen · '+(w.pack.answers.length+1)+' / 5':'5 Aufgaben starten')+' →</button>';
+  showCourse('<section class="panel week-hero">'+intro+'<p>'+c.rule+'</p>'+(unfinished?'':levelButtons())+meter(n,total)+'<strong>'+n+' / '+total+' grün</strong>'+button+'</section>'+
+    '<section class="panel"><h2>Deine Aufgaben</h2><p class="muted">Dreimal hintereinander richtig ergibt Grün. Bei einem Fehler beginnt nur diese Aufgabe wieder bei 0.</p><div class="week-grid '+(i===2?'long-grid':'')+'">'+grid+'</div><div class="actions"><button onclick="courseMenu()">Andere Übungen</button><button class="minor" onclick="weekReset()">Fortschritt zurücksetzen</button></div></section>');
   save();
 }
 function weekStart(){
-  session=null;let w=weekData();if(weekCount()===30&&(!w.pack||w.pack.answers.length===5)){weekHome();return}
-  if(!w.pack||w.pack.answers.length===5){
-    // Fair rotation: the least recently seen open tasks are selected first.
-    // Once fewer than 5 remain, already-green facts fill the pack as review.
-    let open=shuffle(weekFacts.filter(f=>weekStat(f.id).streak<3)).sort((a,b)=>weekStat(a.id).last-weekStat(b.id).last);
-    let pool=open.slice(0,5);
-    if(pool.length<5)pool.push(...shuffle(weekFacts.filter(f=>weekStat(f.id).streak===3)).slice(0,5-pool.length));
-    w.round++;w.pack={ids:shuffle(pool).map(f=>f.id),answers:[]};save();
+  const w=weekData(),c=course(),pool=currentPool();
+  if(!pending(w)){
+    if(weekCount(c,pool)===pool.length){weekHome();return}
+    const open=pool.filter(f=>weekStat(f.id).streak<3);
+    // Random order within a pass. Give every open task a turn before repeating it.
+    const chosen=shuffle(open).sort((a,b)=>(weekStat(a.id).seen||0)-(weekStat(b.id).seen||0)).slice(0,5);
+    if(chosen.length<5)chosen.push(...shuffle(pool.filter(f=>weekStat(f.id).streak===3)).slice(0,5-chosen.length));
+    w.round++;w.pack={ids:shuffle(chosen).map(f=>f.id),answers:[]};save();
   }
   weekFeedback=false;weekRender();
 }
@@ -78,10 +186,10 @@ function weekRender(){
   let w=weekData(),p=w.pack;
   if(!p){weekHome();return}
   if(p.answers.length===5&&!weekFeedback){weekFinish();return}
-  let idx=p.answers.length-(weekFeedback?1:0),f=all[p.ids[idx]],result=weekFeedback?p.answers[idx]:null;
+  let idx=p.answers.length-(weekFeedback?1:0),f=factFor(p.ids[idx]),result=weekFeedback?p.answers[idx]:null;
   let dots='<div class="week-steps" aria-label="Rundenfortschritt">'+p.ids.map((id,i)=>'<span class="'+(i<p.answers.length?(p.answers[i].ok?'yes':'no'):i===idx?'current':'')+'">'+(i<p.answers.length?(p.answers[i].ok?'✓':'×'):i+1)+'</span>').join('')+'</div>';
-  $('view').innerHTML='<section class="panel week-round"><span class="tag">Runde '+w.round+' · Aufgabe '+(idx+1)+' / 5</span>'+dots+'<div class="question">'+f.a+' × '+f.b+' = '+(result?f.a*f.b:'?')+'</div>'+weekPips(weekStat(f.id).streak)+'<p class="muted">'+weekStat(f.id).streak+' von 3 richtig in Folge</p>'+(result?'<div class="feedback" role="status" style="color:'+(result.ok?'#087b70':'#8a412b')+'">'+(result.ok?(result.streak===3?'🎉 Grün! Super gemacht.':'⭐ Richtig!'):'Noch nicht ganz. '+f.a+' × '+f.b+' = '+f.a*f.b+'.<br>Du bekommst eine neue Chance.')+'</div><button id="weekNext" class="primary" style="width:100%" onclick="weekAdvance()">'+(p.answers.length===5?'Rundenergebnis →':'Weiter →')+'</button>':'<input class="answer" id="weekAnswer" aria-label="Deine Antwort" inputmode="none" autocomplete="off" maxlength="3"><div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(v=>'<button aria-label="'+(v==='⌫'?'Löschen':v==='✓'?'Antwort prüfen':v)+'" onclick="weekDigit(&quot;'+v+'&quot;)" '+(v==='✓'?'class="primary"':'')+'>'+v+'</button>').join('')+'</div><button class="soft" onclick="weekSubmit(null)">Weiß ich noch nicht</button>')+'<p class="muted" style="margin:18px 0 0">'+weekCount()+' / 30 Aufgaben grün</p></section><div class="actions"><button onclick="weekHome()">← Übersicht / Pause</button></div>';
-  if(result){$('weekNext').focus();return}
+  $('view').innerHTML='<section class="panel week-round"><span class="tag">'+course().name+' · Runde '+w.round+' · Aufgabe '+(idx+1)+' / 5</span>'+dots+'<div class="question '+(f.level?'mixed':'')+'">'+f.label+' = '+(result?f.answer:'?')+'</div>'+weekPips(weekStat(f.id).streak)+'<p class="muted">'+weekStat(f.id).streak+' von 3 richtig in Folge</p>'+(result?'<div class="feedback" role="status" style="color:'+(result.ok?'#087b70':'#8a412b')+'">'+(result.ok?(result.streak===3?'🎉 Grün! Super gemacht.':'⭐ Richtig!'):(result.value===null?'Schau dir die Lösung an.':'Deine Antwort war '+result.value+'. Versuche es beim nächsten Mal noch einmal.'))+'</div>'+solution(f)+'<button id="weekNext" class="primary" style="width:100%" onclick="weekAdvance()">'+(p.answers.length===5?'Rundenergebnis →':'Weiter →')+'</button>':'<input class="answer" id="weekAnswer" aria-label="Deine Antwort" inputmode="none" autocomplete="off" maxlength="3"><div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(v=>'<button aria-label="'+(v==='⌫'?'Löschen':v==='✓'?'Antwort prüfen':v)+'" onclick="weekDigit(&quot;'+v+'&quot;)" '+(v==='✓'?'class="primary"':'')+'>'+v+'</button>').join('')+'</div><button class="soft" onclick="weekSubmit(null)">Weiß ich noch nicht</button>')+'<p class="muted" style="margin:18px 0 0">'+weekCount(course(),currentPool())+' / '+currentPool().length+' Aufgaben grün</p></section><div class="actions"><button onclick="weekHome()">← Übersicht / Pause</button></div>';
+  if(result){$('weekNext').focus({preventScroll:true});return}
   let input=$('weekAnswer');input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,3)});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();weekCheck()}});
   input.focus({preventScroll:true});
@@ -96,22 +204,37 @@ function weekCheck(){let x=$('weekAnswer');if(x&&x.value.trim()!=='')weekSubmit(
 function weekSubmit(v){
   let w=weekData(),p=w.pack;
   if(!p||weekFeedback||p.answers.length>=5||!$('weekAnswer'))return;
-  let f=all[p.ids[p.answers.length]],ok=v===f.a*f.b,k=weekStat(f.id);
+  let f=factFor(p.ids[p.answers.length]),ok=v===f.answer,k=weekStat(f.id);
   let streak=ok?Math.min(3,k.streak+1):0;
-  w.facts[f.id]={streak,last:++w.turn};
+  w.facts[f.id]={streak,last:++w.turn,seen:(k.seen||0)+1};
   p.answers.push({id:f.id,ok,value:v,streak});if(ok)data.stars++;
   weekFeedback=true;save();weekRender();
 }
 function weekAdvance(){weekFeedback=false;weekRender()}
+function solution(f){
+  if(!f.steps)return '';
+  const lines=f.level?['So geht’s Schritt für Schritt', ...f.steps]:f.steps;
+  return '<div class="solution">'+lines.map(t=>'<div>'+t+'</div>').join('')+'</div>';
+}
 function weekFinish(){
-  let w=weekData(),p=w.pack,n=weekCount(),correct=p.answers.filter(a=>a.ok).length;
-  $('view').innerHTML='<section class="panel week-hero"><h2>'+(n===30?'🏆 Alle 30 Aufgaben grün!':'🌟 Runde geschafft!')+'</h2><div class="question" style="margin:12px 0">'+correct+' / 5</div><p>'+n+' von 30 Aufgaben grün</p><div class="bar"><i style="width:'+n/30*100+'%"></i></div>'+(n===30?'<p>Du hast jede Aufgabe dreimal in Folge richtig gelöst.</p>':'<button class="week-launch" onclick="weekStart()">Nächste 5 Aufgaben →</button>')+'</section><section class="panel"><h2>Deine Runde</h2><div class="week-results">'+p.answers.map(a=>{let f=all[a.id];return '<div class="week-result '+(a.ok?'':'bad')+'"><strong>'+f.a+' × '+f.b+' = '+f.a*f.b+'</strong><span>'+ (a.ok?'✓':'×')+' '+a.streak+'/3</span></div>'}).join('')+'</div><button onclick="weekHome()">Übersicht / Pause</button></section>';
+  const c=course(),w=weekData(),pool=currentPool(),n=weekCount(c,pool),total=pool.length;
+  const answers=w.pack.answers,correct=answers.filter(a=>a.ok).length;
+  const heading=n===total?'🏆 Alle '+total+' Aufgaben grün!':'🌟 Runde geschafft!';
+  const nextButton=n<total?'<button class="week-launch" onclick="weekStart()">Nächste 5 Aufgaben →</button>':
+    '<button class="week-launch" onclick="'+(weekCount()===30?'courseMenu()':'weekHome()')+'">'+(weekCount()===30?'Andere Übungen':'Andere Stufe wählen')+' →</button>';
+  const list=answers.map(a=>{
+    const f=factFor(a.id);
+    return '<div class="week-result '+(a.ok?'':'bad')+'"><strong>'+f.label+' = '+f.answer+'</strong><span>'+(a.ok?'✓':'×')+' '+a.streak+'/3</span></div>';
+  }).join('');
+  showCourse('<section class="panel week-hero"><h2>'+heading+'</h2><p>'+c.name+' · '+correct+' von 5 richtig</p>'+meter(n,total)+'<strong>'+n+' / '+total+' grün</strong>'+nextButton+'</section>'+
+    '<section class="panel"><h2>Deine Runde</h2><div class="week-results">'+list+'</div><button onclick="weekHome()">Zur Übersicht</button></section>');
 }
 function weekReset(){
-  if(confirm('Nur das Intensivtraining zurücksetzen? Dein normaler Lernstand bleibt erhalten.')){
-    delete data.weekend;save();weekHome();
+  if(confirm('Alle 30 Aufgaben in „'+course().name+'“ zurücksetzen? Die anderen Übungen und deine Sterne bleiben erhalten.')){
+    delete data[course().key];save();weekHome();
   }
 }
+
 
 home();
 </script></body></html>
